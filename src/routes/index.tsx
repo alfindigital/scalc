@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { setupPWA, bindInstallPrompt, onUpdateAvailable, applyUpdate } from "@/lib/pwa";
-
-const Pyscal = lazy(() => import("@/components/Pyscal"));
-const Footer = lazy(() => import("@/components/Footer"));
+// Import statis (bukan lazy): chunk kalkulator ikut di chunk rute yang sudah di-modulepreload
+// HTML, jadi terunduh paralel dengan bundle utama. Dulu lazy() baru mengunduhnya setelah
+// bundle utama jalan + mount, sehingga area utama putih lebih lama.
+import Pyscal from "@/components/Pyscal";
+import Footer from "@/components/Footer";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -48,18 +50,8 @@ function Index() {
   }, []);
   return (
     <>
-      <main id="main">
-        {mounted ? (
-          <Suspense fallback={null}>
-            <Pyscal />
-          </Suspense>
-        ) : null}
-      </main>
-      {mounted ? (
-        <Suspense fallback={null}>
-          <Footer />
-        </Suspense>
-      ) : null}
+      <main id="main">{mounted ? <Pyscal /> : null}</main>
+      {mounted ? <Footer /> : null}
     </>
   );
 }

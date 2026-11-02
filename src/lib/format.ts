@@ -31,6 +31,18 @@ export const terbilang = (v: number): string => {
 };
 
 export const fmtPct = (v: number): string => v.toFixed(2) + "%";
+
+/**
+ * Persen pemakaian balance. Dibulatkan ke bilangan bulat, kecuali bila
+ * pembulatan menyembunyikan selisih di sekitar 100% (mis. cost 10.015.000 vs
+ * balance 10.000.000 = 100,15% jangan tampil "100%").
+ */
+export const utilPct = (cost: number, balance: number): string => {
+  const pct = (cost / balance) * 100;
+  const rounded = Math.round(pct);
+  if (rounded === 100 && Math.abs(cost - balance) >= 1) return pct.toFixed(2) + "%";
+  return rounded + "%";
+};
 export const fmtPL = (v: number): string => nDec(v);
 
 export const fmtTime = (ts: number): string => {

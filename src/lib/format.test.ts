@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { n, nDec, nShort, terbilang, fmtPct, fmtTime } from "./format";
+import { n, nDec, nShort, terbilang, fmtPct, fmtTime, utilPct } from "./format";
 
 describe("n / nDec", () => {
   it("format ribuan id-ID", () => {
@@ -41,5 +41,17 @@ describe("fmtPct / fmtTime", () => {
   });
   it("menit lalu", () => {
     expect(fmtTime(Date.now() - 5 * 60_000)).toBe("5m lalu");
+  });
+});
+
+describe("utilPct", () => {
+  it("bulat bila jauh dari 100%", () => {
+    expect(utilPct(5_000_000, 10_000_000)).toBe("50%");
+    expect(utilPct(10_000_000, 10_000_000)).toBe("100%");
+    expect(utilPct(12_340_000, 10_000_000)).toBe("123%");
+  });
+  it("tidak menyembunyikan kelebihan tipis karena fee (audit 2 Nov 2026)", () => {
+    expect(utilPct(10_015_000, 10_000_000)).toBe("100.15%");
+    expect(utilPct(9_985_000, 10_000_000)).toBe("99.85%");
   });
 });

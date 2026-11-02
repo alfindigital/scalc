@@ -365,3 +365,12 @@ html[data-pyscal-theme="dark"] .afd-faq { color: #8A95AD; }
   .faq-title { font-size: 21px; }
   .afd-faq { font-size: 10px; margin-left: 6px; }
 }
+
+/*
+ * Badge "Edit with Lovable" disisipkan hosting Lovable ke HTML produksi
+ * (<aside id="lovable-badge">), bukan dari kode repo. Di HP badge ini menutupi
+ * ikon sosial footer, jadi disembunyikan.
+ */
+#lovable-badge {
+  display: none !important;
+}

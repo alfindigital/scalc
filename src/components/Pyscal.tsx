@@ -13,7 +13,7 @@ import { InfoModal } from "@/components/pyscal/InfoModal";
 import { OnboardingTour } from "@/components/pyscal/OnboardingTour";
 import { TelegramPopup } from "@/components/pyscal/TelegramPopup";
 import { getTickSize, ceilTick, computeRows } from "@/lib/compute";
-import { n, nDec, nShort, fmtPct, fmtPL, fmtTime } from "@/lib/format";
+import { n, nDec, nShort, fmtPct, fmtPL, fmtTime, utilPct } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
 import {
   validateBid,
@@ -2370,7 +2370,7 @@ export default function PYSCAL() {
     });
     lines.push("");
     lines.push(`Total beli: ${n(totalBuyLot)} lot · Cost ${nShort(totalBuyCost)}`);
-    if (balance > 0) lines.push(`Balance util: ${Math.round((totalBuyCost / balance) * 100)}%`);
+    if (balance > 0) lines.push(`Balance util: ${utilPct(totalBuyCost, balance)}`);
     const text = lines.join("\n");
 
     const fallback = () => {
@@ -3031,8 +3031,11 @@ export default function PYSCAL() {
               <div className="caution caution-red">
                 <span className="caution-icon">⚠</span>
                 <div className="caution-text">
-                  Total cost beli baru <span className="caution-val">Rp{nShort(totalBuyCost)}</span>{" "}
-                  melebihi balance <span className="caution-val">Rp{nShort(balance)}</span>.
+                  Total cost beli baru (termasuk fee beli){" "}
+                  <span className="caution-val">Rp{n(totalBuyCost)}</span> melebihi balance{" "}
+                  <span className="caution-val">Rp{n(balance)}</span>, lebih{" "}
+                  <span className="caution-val">Rp{n(totalBuyCost - balance)}</span>. Kurangi lot
+                  atau naikkan balance.
                 </div>
               </div>
             )}
@@ -3499,9 +3502,7 @@ function ResultsTable({
               <td></td>
               <td style={{ fontFamily: "'JetBrains Mono', monospace" }}>
                 {nShort(totalCost)}
-                {balance > 0 && (
-                  <span className="util"> ({Math.round((totalCost / balance) * 100)}%)</span>
-                )}
+                {balance > 0 && <span className="util"> ({utilPct(totalCost, balance)})</span>}
               </td>
               <td></td>
               <td></td>
@@ -3621,9 +3622,7 @@ function ResultsTable({
               <div className="mt-label">Total Cost Beli</div>
               <div className="mt-val">
                 {nShort(totalCost)}
-                {balance > 0 && (
-                  <span className="util-m"> {Math.round((totalCost / balance) * 100)}%</span>
-                )}
+                {balance > 0 && <span className="util-m"> {utilPct(totalCost, balance)}</span>}
               </div>
             </div>
             <div style={{ textAlign: "right" }}>
