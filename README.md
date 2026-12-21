@@ -1,44 +1,44 @@
-# SCalc — Simple Stock Calculator IDX
+# PYSCAL: Pyramid Bid Calculator untuk Trader IDX
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript)](https://typescriptlang.org)
 
-Kalkulator saham sederhana untuk investor IDX/BEI. Hitung lot, nilai investasi, P&L, dan titik BEP dengan cepat tanpa perlu signup atau koneksi internet.
+Kalkulator untuk trader saham IDX yang memasang beberapa bid bertingkat (papan) dengan averaging down. PYSCAL menghitung lot di tiap papan, harga rata-rata, harga jual target, dan untung rugi, dengan memperhitungkan tick size IDX dan fee beli/jual. Repo ini bernama `scalc`, tetapi aplikasi live bernama PYSCAL.
 
-**Live:** https://s-calc.lovable.app
+**Coba langsung: https://scal.lotmetrik.my.id**
 
----
+## Yang bisa dilakukan
 
-## Fitur
+- Hitung tiap papan: bid, lot, harga rata-rata, harga jual target, biaya, dan P&L (`src/lib/compute.ts`).
+- Target jual ditentukan dalam jumlah tick di atas harga rata-rata, dengan syarat minimum profit persen setelah fee beli dan jual.
+- Harga mengikuti tick size (fraksi harga) IDX.
+- Mode posisi existing: masukkan rata-rata dan lot yang sudah kamu pegang untuk melihat rata-rata gabungan.
+- Tambah dan reset papan, undo dan redo, salin hasil, dan pintasan keyboard yang bisa diatur.
+- Riwayat trade yang bisa disimpan dan dipanggil lagi, tersimpan di penyimpanan lokal browser.
+- Halaman FAQ (`/faq`), panduan onboarding, dan bisa dipasang sebagai PWA.
 
-- 💰 **Kalkulasi Lot & Nilai** — Dari harga per lembar ke nilai total
-- 📈 **P&L Calculator** — Profit & Loss realtime
-- 🔢 **BEP Calculator** — Break-even point
-- 💾 **Local Storage** — Simpan kalkulasi tanpa akun
-- ⌨️ **Keyboard Friendly** — Operasi cepat
-- 📲 **PWA** — Installable di HP
+## Cara menjalankan di komputer sendiri
 
----
-
-## Quick Start
+Butuh [Bun](https://bun.sh) (ada file `bun.lock`).
 
 ```bash
 git clone https://github.com/alfindigital/scalc.git
 cd scalc
-npm install
-npm run dev
-npm run build
+bun install
+bun run dev      # server pengembangan, alamat tampil di terminal
+bun run build    # build produksi
+bun run test     # tes unit (vitest)
+bun run lint     # ESLint
 ```
 
----
+Dibangun dengan TanStack Start, React, Tailwind CSS, shadcn/ui, dan Vite.
 
-## Stack
+## Catatan privasi
 
-- TanStack Start + TypeScript 5
-- Tailwind CSS + shadcn/ui
-- PWA ready
+Data kalkulasi dan riwayat tersimpan di browser kamu. Situs live ada di hosting Lovable, yang menambahkan skrip statistik pengunjungnya sendiri.
 
----
+## Catatan
+
+Alat bantu hitung, bukan saran investasi.
 
 ## Lisensi
 
