@@ -12,16 +12,16 @@ export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
     meta: [
-      { property: "og:image", content: "https://s-calc.lovable.app/og-image.jpg" },
+      { property: "og:image", content: "https://scal.lotmetrik.my.id/og-image.jpg" },
       { property: "og:image:width", content: "1216" },
       { property: "og:image:height", content: "640" },
       {
         property: "og:image:alt",
         content: "PYSCAL — Pyramid Bid Calculator untuk trader saham IDX",
       },
-      { name: "twitter:image", content: "https://s-calc.lovable.app/og-image.jpg" },
+      { name: "twitter:image", content: "https://scal.lotmetrik.my.id/og-image.jpg" },
     ],
-    links: [{ rel: "canonical", href: "https://s-calc.lovable.app/" }],
+    links: [{ rel: "canonical", href: "https://scal.lotmetrik.my.id/" }],
   }),
 });
 

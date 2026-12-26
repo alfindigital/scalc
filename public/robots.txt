@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://s-calc.lovable.app/sitemap.xml
+Sitemap: https://scal.lotmetrik.my.id/sitemap.xml

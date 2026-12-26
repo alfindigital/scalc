@@ -90,7 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Kalkulator pyramid averaging-down untuk trader IDX. Hitung bid berlapis, simpan history, jalankan offline — gratis & tanpa signup.",
       },
-      { property: "og:url", content: "https://s-calc.lovable.app/" },
+      { property: "og:url", content: "https://scal.lotmetrik.my.id/" },
       { property: "og:site_name", content: "PYSCAL" },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "id_ID" },
@@ -129,7 +129,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             "Kalkulator pyramid averaging-down untuk trader saham IDX. Hitung bid berlapis, simpan history, jalankan offline.",
           applicationCategory: "FinanceApplication",
           operatingSystem: "Web",
-          url: "https://s-calc.lovable.app/",
+          url: "https://scal.lotmetrik.my.id/",
           inLanguage: "id-ID",
           offers: { "@type": "Offer", price: "0", priceCurrency: "IDR" },
         }),

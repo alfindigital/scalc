@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-const URL = "https://s-calc.lovable.app/faq";
+const URL = "https://scal.lotmetrik.my.id/faq";
 
 const FAQS: { q: string; a: string }[] = [
   {
@@ -125,7 +125,7 @@ export const Route = createFileRoute("/faq")({
               "@type": "ListItem",
               position: 1,
               name: "PYSCAL",
-              item: "https://s-calc.lovable.app/",
+              item: "https://scal.lotmetrik.my.id/",
             },
             { "@type": "ListItem", position: 2, name: "FAQ", item: URL },
           ],
