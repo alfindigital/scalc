@@ -10,6 +10,7 @@ import { useState, useMemo, useCallback, useEffect, useRef, useId } from "react"
 import { Pin } from "lucide-react";
 import logoUrl from "@/assets/logo-pyscal.webp";
 import { InfoModal } from "@/components/pyscal/InfoModal";
+import { parseIdNumber } from "@/lib/number-input";
 import { OnboardingTour } from "@/components/pyscal/OnboardingTour";
 import { TelegramPopup } from "@/components/pyscal/TelegramPopup";
 import { getTickSize, ceilTick, computeRows } from "@/lib/compute";
@@ -1417,7 +1418,7 @@ function BidStepInput({
         aria-describedby={error || warning ? hintId : undefined}
         data-grid-row={gridRow}
         data-grid-col={gridCol}
-        onChange={(e) => onChange(+e.target.value)}
+        onChange={(e) => onChange(parseIdNumber(e.target.value))}
         onFocus={(e) => {
           setFocused(true);
           e.target.select();
@@ -1479,7 +1480,7 @@ function LotInput({
         aria-describedby={message ? hintId : undefined}
         data-grid-row={gridRow}
         data-grid-col={gridCol}
-        onChange={(e) => onChange(+e.target.value)}
+        onChange={(e) => onChange(parseIdNumber(e.target.value))}
         onFocus={(e) => e.target.select()}
         onKeyDown={onKeyDown}
         {...restNoId}
@@ -2844,7 +2845,7 @@ export default function PYSCAL() {
                       aria-label="Avg Existing (termasuk fee)"
                       aria-invalid={!!validateExistingAvg(existingAvg, mode).error}
                       aria-describedby="pyscal-hint-existing-avg"
-                      onChange={(e) => setExistingAvg(+e.target.value || 0)}
+                      onChange={(e) => setExistingAvg(parseIdNumber(e.target.value) || 0)}
                       data-kbdnav="setup"
                       onKeyDown={handleSetupEnter}
                     />
@@ -2876,7 +2877,7 @@ export default function PYSCAL() {
                       aria-label="Lot Existing"
                       aria-invalid={!!validateExistingLot(existingLot, mode).error}
                       aria-describedby="pyscal-hint-existing-lot"
-                      onChange={(e) => setExistingLot(+e.target.value || 0)}
+                      onChange={(e) => setExistingLot(parseIdNumber(e.target.value) || 0)}
                       data-kbdnav="setup"
                       onKeyDown={handleSetupEnter}
                     />
@@ -2912,7 +2913,7 @@ export default function PYSCAL() {
                     aria-label={mode === "position" ? "Bid Awal beli baru" : "Bid Awal"}
                     aria-invalid={!!validateBid(bids[0]).error}
                     aria-describedby="pyscal-hint-bid-awal"
-                    onChange={(e) => setBidAt(0, +e.target.value)}
+                    onChange={(e) => setBidAt(0, parseIdNumber(e.target.value))}
                     data-kbdnav="setup"
                     onKeyDown={handleSetupEnter}
                   />
@@ -2941,7 +2942,7 @@ export default function PYSCAL() {
                     aria-label="Lot dasar"
                     aria-invalid={!!validateLot(baseLot).error}
                     aria-describedby="pyscal-hint-base-lot"
-                    onChange={(e) => setBaseLot(+e.target.value)}
+                    onChange={(e) => setBaseLot(parseIdNumber(e.target.value))}
                     data-kbdnav="setup"
                     onKeyDown={handleSetupEnter}
                   />
@@ -3226,7 +3227,7 @@ function SettingsPanel({
           placeholder="Kosongkan jika tidak dibutuhkan"
           inputMode="numeric"
           enterKeyHint="done"
-          onChange={(e) => setBalance(+e.target.value || 0)}
+          onChange={(e) => setBalance(parseIdNumber(e.target.value) || 0)}
         />
       </div>
 
