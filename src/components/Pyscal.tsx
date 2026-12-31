@@ -10,7 +10,7 @@ import { useState, useMemo, useCallback, useEffect, useRef, useId } from "react"
 import { Pin } from "lucide-react";
 import logoUrl from "@/assets/logo-pyscal.webp";
 import { InfoModal } from "@/components/pyscal/InfoModal";
-import { parseIdNumber } from "@/lib/number-input";
+import { parseIdAverage, parseIdNumber } from "@/lib/number-input";
 import { OnboardingTour } from "@/components/pyscal/OnboardingTour";
 import { TelegramPopup } from "@/components/pyscal/TelegramPopup";
 import { getTickSize, ceilTick, computeRows } from "@/lib/compute";
@@ -2845,7 +2845,7 @@ export default function PYSCAL() {
                       aria-label="Avg Existing (termasuk fee)"
                       aria-invalid={!!validateExistingAvg(existingAvg, mode).error}
                       aria-describedby="pyscal-hint-existing-avg"
-                      onChange={(e) => setExistingAvg(parseIdNumber(e.target.value) || 0)}
+                      onChange={(e) => setExistingAvg(parseIdAverage(e.target.value) || 0)}
                       data-kbdnav="setup"
                       onKeyDown={handleSetupEnter}
                     />
