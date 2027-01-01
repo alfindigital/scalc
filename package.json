@@ -56,7 +56,11 @@
     "vitest": "^4.1.6"
   },
   "overrides": {
-    "seroval": "1.9.1"
+    "seroval": "1.9.1",
+    "ws": "^8.23.4",
+    "js-yaml": "^4.3.3",
+    "minimatch@>=11.0.0 <11.0.25": "^11.0.25",
+    "@isaacs/nonrecursive-glob-match": "^1.1.11"
   },
   "resolutions": {
     "seroval": "1.9.1"

@@ -9,6 +9,7 @@ const escHtml = (s) =>
 import { useState, useMemo, useCallback, useEffect, useRef, useId } from "react";
 import { Pin } from "lucide-react";
 import logoUrl from "@/assets/logo-pyscal.webp";
+import { BidAwalInput } from "@/components/pyscal/BidAwalInput";
 import { InfoModal } from "@/components/pyscal/InfoModal";
 import {
   parseIdAverage,
@@ -2920,22 +2921,14 @@ export default function PYSCAL() {
                       ?
                     </span>
                   </div>
-                  <input
-                    ref={bidAwalRef}
-                    className="if"
-                    type="number"
-                    value={bids[0] || ""}
-                    min={1}
-                    inputMode="decimal"
-                    enterKeyHint="next"
-                    aria-label={mode === "position" ? "Bid Awal beli baru" : "Bid Awal"}
-                    aria-invalid={!!validateBid(bids[0]).error}
-                    aria-describedby="pyscal-hint-bid-awal"
-                    onChange={(e) => setBidAt(0, parseIdNumber(e.target.value))}
-                    data-kbdnav="setup"
+                  <BidAwalInput
+                    inputRef={bidAwalRef}
+                    value={bids[0]}
+                    label={mode === "position" ? "Bid Awal beli baru" : "Bid Awal"}
+                    onChange={(v) => setBidAt(0, v)}
                     onKeyDown={handleSetupEnter}
+                    renderHint={(id, status) => <FieldHint id={id} status={status} />}
                   />
-                  <FieldHint id="pyscal-hint-bid-awal" status={validateBid(bids[0])} />
                 </div>
                 <div>
                   <div className="il il-wrap">
