@@ -2,7 +2,7 @@
 // Internal helpers shared between Pyscal.tsx and its extracted panels.
 // Behavior is identical to the original inline definitions.
 import { useEffect, useId, useRef, useState } from "react";
-import { getTickSize } from "@/lib/compute";
+import { tickUp, tickDown } from "@/lib/compute";
 import { validateLot } from "@/lib/validation";
 import {
   isInstallAvailable,
@@ -355,15 +355,13 @@ export function BidStepInput({
   };
 
   const stepUp = (fromTouch = false) => {
-    const tick = getTickSize(value || 1);
-    const next = Math.max(1, (value || 0) + tick);
+    const next = Math.max(1, tickUp(value || 0));
     onChange(next);
     if (fromTouch) haptic();
   };
   const stepDown = (fromTouch = false) => {
     if ((value || 0) <= 1) return;
-    const tick = getTickSize(value || 1);
-    const next = Math.max(1, (value || 0) - tick);
+    const next = tickDown(value || 0);
     onChange(next);
     if (fromTouch) haptic();
   };

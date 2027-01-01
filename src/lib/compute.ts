@@ -1,4 +1,4 @@
-// PYSCAL compute logic — pure functions, behavior 1:1 dengan versi awal di Pyscal.tsx.
+// PYSCAL compute logic — pure functions.
 // Tidak boleh import React / DOM apa pun. Aman dipanggil dari Vitest / SSR.
 
 export const getTickSize = (p: number): number =>
@@ -8,6 +8,16 @@ export const ceilTick = (price: number, tick: number): number => {
   const r = Math.ceil(price / tick) * tick;
   return r <= price ? r + tick : r;
 };
+
+export const tickUp = (price: number): number => price + getTickSize(price);
+
+export const tickDown = (price: number): number => Math.max(1, price - getTickSize(price - 1));
+
+export function sellPrice(avg: number, targetTicks: number): number {
+  let sell = ceilTick(avg, getTickSize(avg));
+  for (let i = 1; i < targetTicks; i++) sell = tickUp(sell);
+  return sell;
+}
 
 /**
  * Apakah penambahan `lot` di harga `bp` (dengan posisi berjalan aV/aL)
@@ -24,9 +34,53 @@ export function checkLot(
   const nV = aV + bp * lot;
   const nL = aL + lot;
   const avg = nV / nL;
-  const tick = getTickSize(avg);
-  const sell = ceilTick(avg, tick) + (targetTicks - 1) * tick;
+  const sell = sellPrice(avg, targetTicks);
   return sell >= avg * profitMul;
+}
+
+/**
+ * Average moves monotonically with lot, but checkLot does not across sell ticks.
+ * Visit constant-sell bands in lot order. Within each band only average moves,
+ * so binary search is safe. Cost depends on sell bands, not millions of lots.
+ */
+export function findMinLot(
+  aV: number,
+  aL: number,
+  bp: number,
+  minLot: number,
+  maxLot: number,
+  targetTicks: number,
+  profitMul: number,
+): number {
+  const max = Math.floor(maxLot);
+  const sellAt = (lot: number) => sellPrice((aV + bp * lot) / (aL + lot), targetTicks);
+  const passes = (lot: number) => checkLot(aV, aL, bp, lot, targetTicks, profitMul);
+  let start = Math.ceil(minLot);
+  while (start <= max) {
+    if (passes(start)) return start;
+    const sell = sellAt(start);
+    let lo = start;
+    let hi = max;
+    // Find the last integer lot in this constant-sell band.
+    while (lo < hi) {
+      const mid = lo + Math.ceil((hi - lo) / 2);
+      if (sellAt(mid) === sell) lo = mid;
+      else hi = mid - 1;
+    }
+    const end = lo;
+    if (passes(end)) {
+      lo = start;
+      hi = end;
+      while (lo < hi) {
+        const mid = lo + Math.floor((hi - lo) / 2);
+        if (passes(mid)) hi = mid;
+        else lo = mid + 1;
+      }
+      return lo;
+    }
+    start = end + 1;
+  }
+  return -1;
 }
 
 export interface ExistingPosition {
@@ -74,8 +128,7 @@ export function computeRows(
     aL = existing.lot;
     prevLot = existing.lot;
 
-    const tickE = getTickSize(avgRaw);
-    const sell = ceilTick(avgRaw, tickE) + (targetTicks - 1) * tickE;
+    const sell = sellPrice(avgRaw, targetTicks);
     const cost = aV * 100 * (1 + feeBuy);
     const rev = sell * aL * 100 * (1 - feeSell);
     const pl = rev - cost;
@@ -109,42 +162,19 @@ export function computeRows(
     } else if (i === 0 && existing) {
       const minLot = baseLot;
       const maxLot = Math.max(baseLot * 100000, prevLot * 10000);
-      let found = -1;
-      let lo = minLot;
-      let hi = maxLot;
-      while (lo <= hi) {
-        const mid = Math.floor((lo + hi) / 2);
-        if (checkLot(aV, aL, bp, mid, targetTicks, profitMul)) {
-          found = mid;
-          hi = mid - 1;
-        } else {
-          lo = mid + 1;
-        }
-      }
+      const found = findMinLot(aV, aL, bp, minLot, maxLot, targetTicks, profitMul);
       layerLot = found !== -1 ? found : baseLot;
     } else {
       const minLot = prevLot;
       const maxLot = Math.max(baseLot * 100000, prevLot * 10000);
-      let found = -1;
-      let lo = minLot;
-      let hi = maxLot;
-      while (lo <= hi) {
-        const mid = Math.floor((lo + hi) / 2);
-        if (checkLot(aV, aL, bp, mid, targetTicks, profitMul)) {
-          found = mid;
-          hi = mid - 1;
-        } else {
-          lo = mid + 1;
-        }
-      }
+      const found = findMinLot(aV, aL, bp, minLot, maxLot, targetTicks, profitMul);
       layerLot = found !== -1 ? found : prevLot;
     }
 
     aV += bp * layerLot;
     aL += layerLot;
     const avg = aV / aL;
-    const tick = getTickSize(avg);
-    const sell = ceilTick(avg, tick) + (targetTicks - 1) * tick;
+    const sell = sellPrice(avg, targetTicks);
     const costLayer = bp * layerLot * 100 * (1 + feeBuy);
     const costAccum = aV * 100 * (1 + feeBuy);
     const rev = sell * aL * 100 * (1 - feeSell);

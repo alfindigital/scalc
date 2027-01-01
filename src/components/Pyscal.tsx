@@ -13,7 +13,7 @@ import { InfoModal } from "@/components/pyscal/InfoModal";
 import { parseIdAverage, parseIdNumber } from "@/lib/number-input";
 import { OnboardingTour } from "@/components/pyscal/OnboardingTour";
 import { TelegramPopup } from "@/components/pyscal/TelegramPopup";
-import { getTickSize, ceilTick, computeRows } from "@/lib/compute";
+import { tickUp, tickDown, computeRows } from "@/lib/compute";
 import { n, nDec, nShort, fmtPct, fmtPL, fmtTime, utilPct } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
 import {
@@ -1367,15 +1367,13 @@ function BidStepInput({
   };
 
   const stepUp = (fromTouch = false) => {
-    const tick = getTickSize(value || 1);
-    const next = Math.max(1, (value || 0) + tick);
+    const next = Math.max(1, tickUp(value || 0));
     onChange(next);
     if (fromTouch) haptic();
   };
   const stepDown = (fromTouch = false) => {
     if ((value || 0) <= 1) return; // already at min
-    const tick = getTickSize(value || 1);
-    const next = Math.max(1, (value || 0) - tick);
+    const next = tickDown(value || 0);
     onChange(next);
     if (fromTouch) haptic();
   };
@@ -2220,8 +2218,7 @@ export default function PYSCAL() {
   const addPapan = useCallback(() => {
     setBids((prev) => {
       const lastBid = prev[prev.length - 1];
-      const tick = getTickSize(prev[0] || 100);
-      const newBid = Math.max(1, lastBid - tick);
+      const newBid = tickDown(lastBid);
       return [...prev, newBid];
     });
     setCustomLots((prev) => {
