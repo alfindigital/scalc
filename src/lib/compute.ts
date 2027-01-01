@@ -15,8 +15,13 @@ export const tickDown = (price: number): number => Math.max(1, price - getTickSi
 
 export function sellPrice(avg: number, targetTicks: number): number {
   let sell = ceilTick(avg, getTickSize(avg));
-  for (let i = 1; i < targetTicks; i++) sell = tickUp(sell);
-  return sell;
+  let left = targetTicks - 1;
+  // Fraksi tetap 25 mulai 5.000, jadi sisanya cukup dikali.
+  while (left > 0 && sell < 5000) {
+    sell = tickUp(sell);
+    left--;
+  }
+  return left > 0 ? sell + left * getTickSize(sell) : sell;
 }
 
 /**
@@ -52,7 +57,8 @@ export function findMinLot(
   targetTicks: number,
   profitMul: number,
 ): number {
-  const max = Math.floor(maxLot);
+  // Di atas batas ini lot + 1 tidak lagi berubah dan pencarian tidak maju.
+  const max = Math.min(Math.floor(maxLot), Number.MAX_SAFE_INTEGER);
   const sellAt = (lot: number) => sellPrice((aV + bp * lot) / (aL + lot), targetTicks);
   const passes = (lot: number) => checkLot(aV, aL, bp, lot, targetTicks, profitMul);
   let start = Math.ceil(minLot);

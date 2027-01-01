@@ -182,3 +182,27 @@ describe("computeRows position mode", () => {
     expect(results[1].layer).toBe(1);
   });
 });
+
+describe("batas ekstrem", () => {
+  it("tidak macet saat banyak papan membuat lot sangat besar", () => {
+    for (const [bid, ticks, profit, rows] of [
+      [1000, 3, 1, 40],
+      [100, 1, 0.5, 40],
+    ]) {
+      const bids = [bid];
+      while (bids.length < rows) bids.push(tickDown(bids[bids.length - 1]));
+      expect(computeRows(bids, 100, ticks, profit, 0.0015, 0.0025).results).toHaveLength(rows);
+    }
+  }, 5000);
+
+  it("target tick sangat besar sama dengan melangkah satu per satu", () => {
+    for (const avg of [50, 199.5, 498, 1999, 4990, 5000, 48000]) {
+      for (const ticks of [1, 2, 7, 1500]) {
+        let sell = ceilTick(avg, getTickSize(avg));
+        for (let i = 1; i < ticks; i++) sell = tickUp(sell);
+        expect(sellPrice(avg, ticks)).toBe(sell);
+      }
+    }
+    expect(Number.isFinite(sellPrice(100, 1e9))).toBe(true);
+  }, 5000);
+});
