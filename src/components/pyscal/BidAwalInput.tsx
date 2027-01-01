@@ -44,8 +44,11 @@ export function BidAwalInput({ value, label, inputRef, onChange, onKeyDown, rend
         aria-describedby={HINT_ID}
         onChange={(e) => {
           const next = editBidDraft(draft, e.target.value);
-          setDraft(next);
-          if (!isBidDraftInvalid(next)) onChange(next.value);
+          if (isBidDraftInvalid(next)) return setDraft(next);
+          // "1.250" ditulis ulang jadi 1250 supaya tombol panah bawaan tidak membaca 1,25.
+          const grouped = Number(next.text) !== next.value;
+          setDraft(grouped ? createBidDraft(next.value) : next);
+          onChange(next.value);
         }}
         onBlur={() => setDraft((current) => settleBidDraft(current))}
         data-kbdnav="setup"

@@ -72,3 +72,9 @@ it("mengikuti perubahan dari luar seperti undo atau preset", () => {
   act(() => setOutside(500));
   expect(input().value).toBe("500");
 });
+
+it("menulis ulang titik ribuan agar tombol panah tidak melompat", () => {
+  type("1.250");
+  expect(committed).toEqual([1250]);
+  expect(input().value).toBe("1250");
+});
