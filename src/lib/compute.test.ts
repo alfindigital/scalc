@@ -206,3 +206,8 @@ describe("batas ekstrem", () => {
     expect(Number.isFinite(sellPrice(100, 1e9))).toBe(true);
   }, 5000);
 });
+
+it("rata-rata posisi yang tidak wajar tidak membekukan perhitungan", () => {
+  const { results } = computeRows([100], 100, 1, 0.5, 0.0015, 0.0025, { avg: 1e12, lot: 1e6 });
+  expect(results).toHaveLength(2);
+}, 3000);

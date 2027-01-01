@@ -62,7 +62,9 @@ export function findMinLot(
   const sellAt = (lot: number) => sellPrice((aV + bp * lot) / (aL + lot), targetTicks);
   const passes = (lot: number) => checkLot(aV, aL, bp, lot, targetTicks, profitMul);
   let start = Math.ceil(minLot);
-  while (start <= max) {
+  // Harga sah sampai 50.000 punya kurang dari 3.000 pita. Lebih dari ini berarti
+  // masukan tidak wajar, jadi berhenti daripada membekukan halaman.
+  for (let bands = 0; start <= max && bands < 5000; bands++) {
     if (passes(start)) return start;
     const sell = sellAt(start);
     let lo = start;
