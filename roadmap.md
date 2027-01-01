@@ -1,4 +1,4 @@
 # Tugas saat ini
-- [x] Perbaiki pencarian minimum lot dan langkah fraksi beserta pemakainya tanpa mengubah tampilan.
-- [x] Tambahkan dan jalankan regresi contoh serta pembanding pemindaian lot (76 tes lolos, 14.400 kombinasi pembanding).
-- [x] Verifikasi browser desktop/mobile dan pemeriksaan build; perubahan siap disimpan tanpa publish.
+- [x] Pisahkan draf teks dari bid sah terakhir di kedua BidStepInput.
+- [x] Uji ketikan kosong/tidak sah, ketik ulang, blur/Enter, dan perubahan dari luar (87 tes lolos).
+- [x] Verifikasi tiga papan tetap tampil di desktop/mobile dan pemeriksaan build; siap disimpan tanpa publish.

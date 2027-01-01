@@ -10,7 +10,15 @@ import { useState, useMemo, useCallback, useEffect, useRef, useId } from "react"
 import { Pin } from "lucide-react";
 import logoUrl from "@/assets/logo-pyscal.webp";
 import { InfoModal } from "@/components/pyscal/InfoModal";
-import { parseIdAverage, parseIdNumber } from "@/lib/number-input";
+import {
+  parseIdAverage,
+  parseIdNumber,
+  createBidDraft,
+  editBidDraft,
+  isBidDraftInvalid,
+  syncBidDraft,
+  settleBidDraft,
+} from "@/lib/number-input";
 import { OnboardingTour } from "@/components/pyscal/OnboardingTour";
 import { TelegramPopup } from "@/components/pyscal/TelegramPopup";
 import { tickUp, tickDown, computeRows } from "@/lib/compute";
@@ -1354,6 +1362,11 @@ function BidStepInput({
   const inputId = rest.id || `bid-input-${reactId}`;
   const hintId = `${inputId}-hint`;
   const [focused, setFocused] = useState(false);
+  const [draft, setDraft] = useState(() => createBidDraft(value));
+  const draftInvalid = isBidDraftInvalid(draft);
+  useEffect(() => {
+    setDraft((current) => syncBidDraft(current, value));
+  }, [value]);
 
   const haptic = () => {
     // Haptic feedback only for touch interaction (mobile devices)
@@ -1379,6 +1392,7 @@ function BidStepInput({
   };
 
   const handleKeyDown = (e) => {
+    if (e.key === "Enter") setDraft((current) => settleBidDraft(current));
     if (handleGridNavKey(e, gridRow, gridCol)) return;
     if (e.key === "ArrowUp") {
       e.preventDefault();
@@ -1409,20 +1423,27 @@ function BidStepInput({
         inputMode="decimal"
         enterKeyHint="done"
         className={className}
-        value={value}
+        value={draft.text}
         min={1}
         disabled={disabled}
-        aria-invalid={error ? true : undefined}
+        aria-invalid={error || draftInvalid ? true : undefined}
         aria-describedby={error || warning ? hintId : undefined}
         data-grid-row={gridRow}
         data-grid-col={gridCol}
-        onChange={(e) => onChange(parseIdNumber(e.target.value))}
+        onChange={(e) => {
+          const next = editBidDraft(draft, e.target.value);
+          setDraft(next);
+          if (!isBidDraftInvalid(next)) onChange(next.value);
+        }}
         onFocus={(e) => {
           setFocused(true);
           e.target.select();
           if (onFocus) onFocus(e);
         }}
-        onBlur={() => setFocused(false)}
+        onBlur={() => {
+          setFocused(false);
+          setDraft((current) => settleBidDraft(current));
+        }}
         onKeyDown={handleKeyDown}
         {...restNoId}
       />

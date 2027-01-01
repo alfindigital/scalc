@@ -3,6 +3,13 @@
 // Behavior is identical to the original inline definitions.
 import { useEffect, useId, useRef, useState } from "react";
 import { tickUp, tickDown } from "@/lib/compute";
+import {
+  createBidDraft,
+  editBidDraft,
+  isBidDraftInvalid,
+  syncBidDraft,
+  settleBidDraft,
+} from "@/lib/number-input";
 import { validateLot } from "@/lib/validation";
 import {
   isInstallAvailable,
@@ -343,6 +350,11 @@ export function BidStepInput({
   const inputId = rest.id || `bid-input-${reactId}`;
   const hintId = `${inputId}-hint`;
   const [focused, setFocused] = useState(false);
+  const [draft, setDraft] = useState(() => createBidDraft(value));
+  const draftInvalid = isBidDraftInvalid(draft);
+  useEffect(() => {
+    setDraft((current) => syncBidDraft(current, value));
+  }, [value]);
 
   const haptic = () => {
     if (typeof navigator !== "undefined" && "vibrate" in navigator) {
@@ -367,6 +379,7 @@ export function BidStepInput({
   };
 
   const handleKeyDown = (e) => {
+    if (e.key === "Enter") setDraft((current) => settleBidDraft(current));
     if (handleGridNavKey(e, gridRow, gridCol)) return;
     if (e.key === "ArrowUp") {
       e.preventDefault();
@@ -396,20 +409,27 @@ export function BidStepInput({
         inputMode="decimal"
         enterKeyHint="done"
         className={className}
-        value={value}
+        value={draft.text}
         min={1}
         disabled={disabled}
-        aria-invalid={error ? true : undefined}
+        aria-invalid={error || draftInvalid ? true : undefined}
         aria-describedby={error || warning ? hintId : undefined}
         data-grid-row={gridRow}
         data-grid-col={gridCol}
-        onChange={(e) => onChange(+e.target.value)}
+        onChange={(e) => {
+          const next = editBidDraft(draft, e.target.value);
+          setDraft(next);
+          if (!isBidDraftInvalid(next)) onChange(next.value);
+        }}
         onFocus={(e) => {
           setFocused(true);
           e.target.select();
           if (onFocus) onFocus(e);
         }}
-        onBlur={() => setFocused(false)}
+        onBlur={() => {
+          setFocused(false);
+          setDraft((current) => settleBidDraft(current));
+        }}
         onKeyDown={handleKeyDown}
         {...restNoId}
       />
